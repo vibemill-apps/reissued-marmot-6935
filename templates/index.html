@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}Browse Textbooks - CampusTextbookSwap{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>Available Textbooks for Rent</h1>
+    <p class="subtitle">Save big by renting from fellow students</p>
+</div>
+
+<div class="search-filter">
+    <form method="GET" action="{{ url_for('index') }}" class="search-form">
+        <input type="text" name="search" placeholder="Search by title, course code, ISBN, or author..." value="{{ search }}" class="search-input">
+        <select name="category" class="category-select">
+            <option value="">All Categories</option>
+            {% for cat in categories %}
+                <option value="{{ cat.id }}" {% if selected_category == cat.id %}selected{% endif %}>{{ cat.name }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-primary">Filter</button>
+    </form>
+</div>
+
+{% if items %}
+<div class="item-grid">
+    {% for item in items %}
+        <div class="item-card">
+            <a href="{{ url_for('item_detail', item_id=item.id) }}" class="card-link">
+                <div class="card-image">
+                    {% if item.image_filename %}
+                        <img src="{{ url_for('static', filename='uploads/' + item.image_filename) }}" alt="{{ item.title }}">
+                    {% else %}
+                        <div class="no-image">📖</div>
+                    {% endif %}
+                </div>
+                <div class="card-body">
+                    <h3 class="card-title">{{ item.title }}</h3>
+                    <p class="card-author">{{ item.author or 'Unknown author' }}</p>
+                    <p class="card-course">{{ item.course_code or '' }}</p>
+                    <div class="card-meta">
+                        <span class="card-price">${{ '%.2f'|format(item.price) }} / {{ item.rental_period }}</span>
+                        <span class="card-deposit">Deposit: ${{ '%.2f'|format(item.deposit_amount) }}</span>
+                    </div>
+                    <span class="card-category badge">{{ item.category.name if item.category else 'Uncategorized' }}</span>
+                </div>
+            </a>
+        </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <p>No textbooks match your search. Try a different filter or <a href="{{ url_for('post_item') }}">post your own!</a></p>
+</div>
+{% endif %}
+{% endblock %}
+<!-- hmm -->
