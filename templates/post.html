@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block title %}Post a Textbook - CampusTextbookSwap{% endblock %}
+{% block content %}
+<div class="form-container">
+    <h1>Post a Textbook for Rent</h1>
+    <form method="POST" action="{{ url_for('post_item') }}" enctype="multipart/form-data" class="post-form">
+        <div class="form-group">
+            <label for="title">Title *</label>
+            <input type="text" id="title" name="title" required>
+        </div>
+        <div class="form-group">
+            <label for="author">Author</label>
+            <input type="text" id="author" name="author">
+        </div>
+        <div class="form-group">
+            <label for="isbn">ISBN</label>
+            <input type="text" id="isbn" name="isbn">
+        </div>
+        <div class="form-group">
+            <label for="course_code">Course Code (e.g. CS 301)</label>
+            <input type="text" id="course_code" name="course_code">
+        </div>
+        <div class="form-group">
+            <label for="description">Description</label>
+            <textarea id="description" name="description" rows="4"></textarea>
+        </div>
+        <div class="form-row">
+            <div class="form-group half">
+                <label for="price">Rental Price ($) *</label>
+                <input type="number" id="price" name="price" step="0.01" min="0" required>
+            </div>
+            <div class="form-group half">
+                <label for="deposit_amount">Deposit ($)</label>
+                <input type="number" id="deposit_amount" name="deposit_amount" step="0.01" min="0" value="0">
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group half">
+                <label for="rental_period">Rental Period</label>
+                <select id="rental_period" name="rental_period">
+                    <option value="Semester">Semester</option>
+                    <option value="Quarter">Quarter</option>
+                    <option value="Month">Month</option>
+                    <option value="Custom">Custom</option>
+                </select>
+            </div>
+            <div class="form-group half">
+                <label for="category_id">Category *</label>
+                <select id="category_id" name="category_id" required>
+                    <option value="">Select category</option>
+                    {% for cat in categories %}
+                        <option value="{{ cat.id }}">{{ cat.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="image">Upload Image (optional)</label>
+            <input type="file" id="image" name="image" accept="image/png,image/jpeg,image/gif">
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Post Listing</button>
+    </form>
+</div>
+{% endblock %}
