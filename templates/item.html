@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block title %}{{ item.title }} - CampusTextbookSwap{% endblock %}
+{% block content %}
+<div class="item-detail">
+    <div class="detail-image">
+        {% if item.image_filename %}
+            <img src="{{ url_for('static', filename='uploads/' + item.image_filename) }}" alt="{{ item.title }}">
+        {% else %}
+            <div class="no-image-large">📖</div>
+        {% endif %}
+    </div>
+    <div class="detail-info">
+        <h1>{{ item.title }}</h1>
+        <p class="detail-author">by {{ item.author or 'Unknown author' }}</p>
+        <p class="detail-course">Course: {{ item.course_code or 'N/A' }} | ISBN: {{ item.isbn or 'N/A' }}</p>
+        <p class="detail-description">{{ item.description }}</p>
+        <div class="detail-meta">
+            <span class="detail-price"><strong>${{ '%.2f'|format(item.price) }}</strong> / {{ item.rental_period }}</span>
+            <span class="detail-deposit">Deposit: ${{ '%.2f'|format(item.deposit_amount) }}</span>
+            <span class="detail-category badge">{{ item.category.name if item.category else 'Uncategorized' }}</span>
+            <span class="detail-status badge badge-{{ item.status }}">{{ item.status }}</span>
+        </div>
+        <p class="detail-seller">Listed by <strong>{{ item.seller.username }}</strong> on {{ item.created_at.strftime('%b %d, %Y') }}</p>
+        <p class="detail-interests">{{ interested_count }} student(s) interested</p>
+
+        <div class="detail-actions">
+            {% if current_user.is_authenticated %}
+                {% if current_user.id != item.seller_id %}
+                    <form action="{{ url_for('express_interest', item_id=item.id) }}" method="POST">
+                        <button type="submit" class="btn btn-primary" {% if user_interested %}disabled{% endif %}>
+                            {% if user_interested %}✅ Interest Expressed{% else %}I'm Interested{% endif %}
+                        </button>
+                    </form>
+                {% else %}
+                    <form action="{{ url_for('mark_sold', item_id=item.id) }}" method="POST">
+                        <button type="submit" class="btn btn-danger" {% if item.status != 'available' %}disabled{% endif %}>
+                            {% if item.status == 'available' %}Mark as Sold{% else %}Sold/Rented{% endif %}
+                        </button>
+                    </form>
+                {% endif %}
+            {% else %}
+                <p><a href="{{ url_for('login') }}">Log in</a> to express interest or manage your listings.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
